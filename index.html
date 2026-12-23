@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedIn Message Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ios-font:-apple-system,"SF Pro Text","SF Pro Display",BlinkMacSystemFont,Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --and-font:"Google Sans Text","Google Sans",Roboto,"Segoe UI",system-ui,Inter,Arial,sans-serif;
+  --ui-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --i-fs:13.5px; --i-lh:20px; --i-ls:0em; --i-fscale:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--ui-font);background:#eceae6;color:#1c1c1e;-webkit-font-smoothing:antialiased;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- tool chrome ---------- */
+.app{display:grid;grid-template-columns:376px minmax(0,1fr);min-height:100vh}
+.panel{background:#fff;border-right:1px solid #e4e1db;padding:30px 26px 40px;height:100vh;position:sticky;top:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.brand .logo{width:28px;height:28px;border-radius:7px;background:#0a66c2;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;letter-spacing:-.5px}
+.brand h1{font-size:15px;margin:0;font-weight:650;letter-spacing:-.01em}
+.brand p{margin:1px 0 0;color:#8a877f;font-size:12px}
+.field{margin-bottom:20px}
+.field>label,.lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a877f;margin-bottom:8px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:14px;color:#1c1c1e;background:#faf9f7;border:1px solid #e4e1db;border-radius:10px;padding:10px 12px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+textarea{resize:vertical;min-height:132px;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:#0a66c2;background:#fff;box-shadow:0 0 0 3px rgba(10,102,194,.14)}
+.row{display:flex;gap:12px;align-items:center}
+.avatar-up{display:flex;align-items:center;gap:12px}
+.avatar-up .thumb{width:44px;height:44px;border-radius:50%;background-size:cover;background-position:center;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px}
+.btn{border:1px solid #e4e1db;background:#fff;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:#f6f4f0;border-color:#d8d4cc}
+.btn.link{border:0;background:none;color:#0a66c2;padding:4px 2px;font-weight:500}
+.btn.link:hover{text-decoration:underline;background:none}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:#8a877f}
+.meta .links{display:flex;gap:12px}
+.seg{display:flex;background:#f0eeea;border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:7px 6px;border-radius:8px;font-size:13px;font-weight:500;color:#6b6860;transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:#1c1c1e;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
+.seg button:disabled{opacity:.4;cursor:default}
+.swatches{display:flex;gap:10px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d8d4cc;padding:0;transition:transform .15s,box-shadow .15s}
+.sw:hover{transform:scale(1.06)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #0a66c2}
+details{border-top:1px solid #eeebe6;padding-top:16px;margin-top:6px}
+summary{cursor:pointer;font-size:12px;font-weight:600;color:#6b6860;list-style:none;display:flex;align-items:center;gap:6px;margin-bottom:14px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"›";display:inline-block;transition:transform .2s;font-size:15px;line-height:1}
+details[open] summary:before{transform:rotate(90deg)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.switch small{display:block;color:#8a877f;font-size:11.5px;line-height:1.4;margin-top:2px;max-width:250px}
+.tog{position:relative;width:40px;height:24px;flex:none}
+.tog input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.tog i{position:absolute;inset:0;border-radius:99px;background:#d6d3cc;transition:background .2s}
+.tog i:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog input:checked+i{background:#0a66c2}
+.tog input:checked+i:after{transform:translateX(16px)}
+input[type=range]{width:100%;accent-color:#0a66c2;margin:10px 0 0}
+.hint{font-size:12px;line-height:1.5;color:#85858d;margin:0 0 12px}
+.steps{margin:0 0 12px;padding-left:18px;font-size:12.5px;line-height:1.55;color:#b5b5bd}
+.steps li{margin-bottom:8px}.steps .btn{display:inline-block;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.stage{padding:30px 28px 50px;display:flex;justify-content:center;align-items:flex-start;min-width:0}
+.stage-inner{display:flex;gap:44px;justify-content:center;align-items:flex-start;flex-wrap:wrap;width:100%;max-width:1160px}
+.devwrap{position:relative;flex:none}
+.devscale{transform-origin:top left;position:absolute;left:0;top:0}
+
+/* readout */
+.readout{width:330px;background:#fff;border:1px solid #e4e1db;border-radius:18px;padding:22px;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.readout h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a877f;margin:0 0 4px;font-weight:600}
+.readout .ctx{font-size:15px;font-weight:600;margin-bottom:16px;letter-spacing:-.01em}
+.big{font-size:34px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.big span{font-size:14px;color:#8a877f;font-weight:500;letter-spacing:0;margin-left:6px}
+.bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:#eeebe6;margin:14px 0 16px}
+.bar i{display:block;height:100%;transition:width .3s}
+.c-vis{background:#0a66c2}.c-lay{background:#f0a21a}.c-snd{background:#c8c4bb}
+.txt{font-size:13.5px;line-height:1.6;color:#1c1c1e;max-height:220px;overflow:auto;word-break:break-word;padding-right:4px}
+.txt .v{color:#1c1c1e;background:rgba(10,102,194,.1);border-radius:3px}
+.txt .l{color:#9a6a05;background:rgba(240,162,26,.16);border-radius:3px}
+.txt .s{color:#a29e94;text-decoration:line-through;text-decoration-color:#d6d2c8}
+.legend{display:flex;flex-direction:column;gap:6px;margin:16px 0;font-size:12px;color:#6b6860}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:8px;height:8px;border-radius:50%;display:block;flex:none}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.chip{border:1px solid #e4e1db;background:#fff;border-radius:11px;padding:9px 8px;text-align:left;transition:all .15s}
+.chip b{display:block;font-size:17px;letter-spacing:-.02em;font-weight:650}
+.chip span{font-size:11px;color:#8a877f}
+.chip[aria-pressed=true]{border-color:#0a66c2;background:rgba(10,102,194,.05)}
+.chip:hover{border-color:#b9b5ab}
+.note{margin:16px 0 0;font-size:11.5px;line-height:1.55;color:#8a877f}
+
+/* ---------- phone frame ---------- */
+.frame{position:relative;width:413px;height:872px;border-radius:66px;padding:10px;background:linear-gradient(145deg,#3a3a3d,#151517 40%,#2b2b2e);box-shadow:0 0 0 1.5px #5b5b60 inset,0 40px 80px -20px rgba(0,0,0,.45),0 12px 30px -10px rgba(0,0,0,.3)}
+.frame.and{border-radius:52px;background:linear-gradient(145deg,#2a2c30,#111214 45%,#25272b);box-shadow:0 0 0 1.5px #4a4c52 inset,0 40px 80px -20px rgba(0,0,0,.45),0 12px 30px -10px rgba(0,0,0,.3)}
+.screen{position:relative;width:393px;height:852px;border-radius:56px;overflow:hidden;background:#000;isolation:isolate}
+.frame.and .screen{border-radius:42px}
+.wall{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer{position:absolute;inset:0;transition:filter .45s,opacity .45s,transform .45s}
+
+/* ---------- iOS ---------- */
+.ios{font-family:var(--ios-font);color:#fff;-webkit-font-smoothing:antialiased}
+.ios.light{color:#111}
+.ios .status{position:absolute;top:0;left:0;right:0;height:54px;z-index:5}
+.ios .status .l{position:absolute;left:36px;top:19px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:7px;letter-spacing:-.01em;white-space:nowrap}
+.ios .status .r{position:absolute;right:28px;top:20px;display:flex;align-items:center;gap:6px}
+.island{position:absolute;top:11px;left:50%;width:125px;height:37px;margin-left:-62.5px;border-radius:20px;background:#000;z-index:6}
+.ios .date{position:absolute;top:79px;left:0;right:0;text-align:center;font-size:22px;font-weight:600;letter-spacing:-.01em;opacity:.98}
+.clock{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ios .widget{position:absolute;left:33px;top:664px;font-size:14px;line-height:16px;font-weight:600;letter-spacing:-.01em}
+.ios .widget div{display:flex;align-items:center;gap:8px;height:17px;margin-bottom:0;white-space:nowrap}
+.ios .widget svg{width:24px;height:16px;margin-left:-2px}
+.ios .qbtn{position:absolute;top:744px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(40,40,44,.45);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.ios.light .qbtn{background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.ios .qbtn.f{left:46px}.ios .qbtn.c{right:46px}
+.ios .homebar{position:absolute;bottom:8px;left:50%;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:#fff;z-index:7;opacity:.95}
+.ios.light .homebar{background:#111}
+.ios .stack{position:absolute;left:14px;width:365px;top:536px;z-index:4;transition:top .55s cubic-bezier(.2,.8,.2,1)}
+.ios.s-expanded .stack{top:188px}
+.ios.s-banner .stack{top:58px}
+.ios.s-banner .status .l{opacity:0}
+.notif{position:relative;border-radius:25px;padding:11px 17px 11px 64px;background:rgba(58,58,62,.5);backdrop-filter:blur(32px) saturate(1.9);-webkit-backdrop-filter:blur(32px) saturate(1.9);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 8px 30px rgba(0,0,0,.18);overflow:hidden;transition:background .3s}
+.notif:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.07) 55%,rgba(255,255,255,.17) 68%,transparent 86%);pointer-events:none}
+.ios.light .notif{background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),0 8px 30px rgba(0,0,0,.12)}
+.ios.s-banner .notif{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 14px 40px rgba(0,0,0,.35)}
+.ios.s-expanded .notif{padding-top:14px;padding-bottom:15px;border-radius:28px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 20px 60px rgba(0,0,0,.4)}
+.n-av{position:absolute;left:14px;top:50%;margin-top:-19px;width:38px;height:38px}
+.n-av .pic{width:38px;height:38px;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.n-badge{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:4.5px;background:#0a66c2;display:grid;place-items:center;box-shadow:0 0 0 1.5px rgba(30,30,34,.7)}
+.ios.light .n-badge{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.n-badge svg{width:11px;height:11px}
+.n-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;height:var(--i-lh)}
+.n-name{font-size:calc(var(--i-fs)*var(--i-fscale));line-height:var(--i-lh);font-weight:600;letter-spacing:var(--i-ls);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-time{font-size:12.5px;line-height:var(--i-lh);color:rgba(235,235,245,.58);flex:none}
+.ios.light .n-time{color:rgba(60,60,67,.6)}
+.ios-body{font-size:calc(var(--i-fs)*var(--i-fscale));line-height:var(--i-lh);letter-spacing:var(--i-ls);font-weight:400;font-family:var(--ios-font)}
+.n-body{margin-top:0;word-break:normal;overflow-wrap:anywhere}
+.menu{margin:12px 0 0 14px;width:250px;border-radius:20px;overflow:hidden;background:rgba(58,58,62,.62);backdrop-filter:blur(32px) saturate(1.9);-webkit-backdrop-filter:blur(32px) saturate(1.9);opacity:0;transform:translateY(-8px) scale(.96);transform-origin:top left;pointer-events:none;transition:opacity .35s .1s,transform .45s .1s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
+.ios.light .menu{background:rgba(255,255,255,.7)}
+.ios.s-expanded .menu{opacity:1;transform:none}
+.menu div{padding:13px 16px;font-size:17px;border-top:.5px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;align-items:center}
+.ios.light .menu div{border-top-color:rgba(0,0,0,.1)}
+.menu div:first-child{border-top:0}
+.menu .red{color:#ff5a52}
+.ios .home{opacity:0;pointer-events:none}
+.ios.s-banner .home{opacity:1}
+.ios.s-banner .lockui{opacity:0;transform:scale(.97)}
+.ios.s-expanded .lockui{filter:blur(22px) brightness(.8);transform:scale(.98)}
+.ios.s-expanded .dim{opacity:1}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .45s;pointer-events:none}
+.home .grid{position:absolute;left:24px;right:24px;top:158px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;justify-items:center}
+.home .grid i{width:62px;height:62px;border-radius:15px;display:block;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.home .grid i:nth-child(3n){background:linear-gradient(160deg,rgba(120,160,255,.3),rgba(255,255,255,.06))}
+.home .grid i:nth-child(5n){background:linear-gradient(160deg,rgba(255,170,120,.3),rgba(255,255,255,.06))}
+.home .dock{position:absolute;left:14px;right:14px;bottom:26px;height:92px;border-radius:36px;background:rgba(255,255,255,.14);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center;padding:0 14px}
+.home .dock i{width:62px;height:62px;border-radius:15px;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.09));display:block}
+.home .st-time{position:absolute;left:50px;top:19px;font-size:17px;font-weight:600}
+
+/* ---------- Android ---------- */
+.and{font-family:var(--and-font);color:#e6e1e5}
+.and.light{color:#1c1b1f}
+.and .a-wall{position:absolute;inset:0}
+.and .a-status{position:absolute;top:0;left:0;right:0;height:42px;padding:0 26px;align-items:center;display:flex;justify-content:space-between;font-size:13px;font-weight:500;z-index:5}
+.and .a-status .r{display:flex;gap:6px;align-items:center}
+.cam{position:absolute;top:13px;left:50%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#000;z-index:6}
+.a-clock{position:absolute;top:70px;left:0;right:0;text-align:center}
+.a-clock .t{font-size:112px;line-height:.86;font-weight:400;letter-spacing:-.04em;color:var(--acc)}
+.a-clock .d{margin-top:18px;font-size:15px;font-weight:500;opacity:.9}
+.a-stack{position:absolute;left:16px;right:16px;top:340px;z-index:4;display:flex;flex-direction:column;gap:3px;transition:top .5s cubic-bezier(.2,.8,.2,1)}
+.and.s-expanded .a-stack{top:340px}
+.and.s-banner .a-stack{top:36px}
+.and.s-banner .a-clock,.and.s-banner .a-bot{opacity:0}
+.a-card{background:rgba(36,36,42,.9);border-radius:28px;padding:14px 16px 14px 16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:background .3s}
+.and.light .a-card{background:rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.and.s-banner .a-card{box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.a-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#cac4d0;margin-bottom:6px;height:20px}
+.and.light .a-head{color:#49454f}
+.a-ico{width:18px;height:18px;border-radius:50%;background:#0a66c2;display:grid;place-items:center;flex:none}
+.a-ico svg{width:11px;height:11px}
+.a-head .chev{margin-left:auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:transform .3s}
+.and.light .a-head .chev{background:rgba(0,0,0,.06)}
+.and.s-expanded .a-head .chev{transform:rotate(180deg)}
+.a-row{display:flex;gap:12px;align-items:flex-start}
+.a-txt{flex:1;min-width:0}
+.a-name{font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-body{font-size:14px;line-height:20px;color:#cac4d0;overflow-wrap:anywhere}
+.and.light .a-body{color:#49454f}
+.and-body{font-size:14px;line-height:20px;font-family:var(--and-font)}
+.a-av{width:40px;height:40px;flex:none}
+.a-av .pic{width:40px;height:40px;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.and.s-expanded .a-row{flex-direction:row-reverse}
+.and.s-expanded .a-row .a-av{order:-1}
+.and.s-expanded .a-row{flex-direction:row}
+.a-actions{display:none;gap:8px;margin-top:12px}
+.and.s-expanded .a-actions,.and.s-banner .a-actions{display:flex}
+.a-actions span{font-size:13px;font-weight:500;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.1);color:#d0bcff}
+.and.light .a-actions span{background:rgba(0,0,0,.06);color:#4f378b}
+.a-silent{margin:12px 0 0;text-align:center;font-size:12px;font-weight:500;opacity:.7}
+.a-bot{position:absolute;bottom:0;left:0;right:0;height:120px}
+.a-bot .fp{position:absolute;left:50%;bottom:46px;margin-left:-25px;width:50px;height:50px}
+.a-bot .sc{position:absolute;bottom:50px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.and.light .a-bot .sc{background:rgba(0,0,0,.07)}
+.a-bot .sc.l{left:34px}.a-bot .sc.r{right:34px}
+.a-gest{position:absolute;bottom:8px;left:50%;width:120px;height:4px;margin-left:-60px;border-radius:3px;background:currentColor;opacity:.8;z-index:7}
+
+/* ---------- Desktop LinkedIn ---------- */
+.desk{width:100%;max-width:1060px;border-radius:14px;overflow:hidden;background:#f4f2ee;color:rgba(0,0,0,.9);font-family:var(--ui-font);box-shadow:0 30px 70px -25px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}
+.desk .bar-top{height:56px;background:#fff;border-bottom:1px solid #e0dfdc;display:flex;align-items:center;padding:0 22px;gap:18px}
+.desk .lg{width:34px;height:34px;border-radius:6px;background:#0a66c2;color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center;letter-spacing:-.5px;flex:none}
+.desk .srch{height:34px;width:260px;border-radius:5px;background:#edf3f8;color:#5c6670;font-size:13px;display:flex;align-items:center;padding:0 12px;gap:8px}
+.desk .nav{margin-left:auto;display:flex;gap:6px}
+.desk .nav div{width:78px;text-align:center;font-size:11.5px;color:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:2px;height:56px;justify-content:center;border-bottom:2px solid transparent}
+.desk .nav div.on{color:rgba(0,0,0,.9);border-bottom-color:rgba(0,0,0,.9)}
+.desk .nav svg{width:22px;height:22px;fill:currentColor}
+.desk .msgwrap{padding:22px;display:flex;justify-content:center}
+.desk .msg{display:grid;grid-template-columns:340px 1fr;background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.1);height:600px;overflow:hidden;width:100%}
+.desk .lst{border-right:1px solid #e0dfdc;display:flex;flex-direction:column;min-width:0}
+.desk .lst h3{margin:0;padding:16px 16px 10px;font-size:16px;font-weight:600;display:flex;justify-content:space-between}
+.desk .lst .pills{padding:0 16px 12px;display:flex;gap:8px;border-bottom:1px solid #e0dfdc}
+.desk .pill{border-radius:99px;font-size:13px;font-weight:600;padding:5px 12px;background:#01754f;color:#fff}
+.desk .pill.o{background:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);color:rgba(0,0,0,.6)}
+.desk .conv{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #f0efec;min-width:0}
+.desk .conv.sel{background:#edf3f8;box-shadow:inset 4px 0 0 #0a66c2}
+.desk .conv .av{width:48px;height:48px;border-radius:50%;flex:none;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px}
+.desk .conv .tx{min-width:0;flex:1}
+.desk .conv .t1{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.desk .conv .t1 b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk .conv .t1 span{font-size:12px;color:rgba(0,0,0,.6);flex:none}
+.desk .conv .sn{font-size:13px;color:rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.desk .conv.sel .sn{color:rgba(0,0,0,.9);font-weight:600}
+.desk .thr{display:flex;flex-direction:column;min-width:0}
+.desk .thr .hd{padding:14px 20px;border-bottom:1px solid #e0dfdc;font-size:16px;font-weight:600}
+.desk .thr .hd small{display:block;font-weight:400;font-size:13px;color:rgba(0,0,0,.6);margin-top:2px}
+.desk .thr .bd{flex:1;overflow:auto;padding:20px}
+.desk .sep{display:flex;align-items:center;gap:12px;font-size:12px;color:rgba(0,0,0,.6);margin:4px 0 20px}
+.desk .sep:before,.desk .sep:after{content:"";height:1px;background:#e0dfdc;flex:1}
+.desk .m{display:flex;gap:10px}
+.desk .m .av{width:40px;height:40px;border-radius:50%;flex:none;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.desk .m .nm{font-size:14px}
+.desk .m .nm b{font-weight:600}
+.desk .m .nm span{color:rgba(0,0,0,.6);font-size:12px;margin-left:6px}
+.desk .m .tx{font-size:14px;line-height:1.5;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:560px}
+.desk .cmp{border-top:1px solid #e0dfdc;padding:12px 16px}
+.desk .cmp .box{background:#f4f2ee;border-radius:8px;padding:12px;font-size:14px;color:rgba(0,0,0,.5);height:72px}
+.desk .cmp .s{display:flex;justify-content:flex-end;margin-top:10px}
+.desk .cmp .s span{display:block;background:#e8e6e1;color:rgba(0,0,0,.4);padding:6px 16px;border-radius:99px;font-size:14px;font-weight:600;height:auto}
+.desk.dark{background:#000;color:rgba(255,255,255,.9);box-shadow:0 30px 70px -25px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1)}
+.desk.dark .bar-top,.desk.dark .msg{background:#1b1f23;border-color:#38434f}
+.desk.dark .msg{box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.desk.dark .srch{background:#38434f;color:#b8c0c8}
+.desk.dark .nav div{color:rgba(255,255,255,.6)}
+.desk.dark .nav div.on{color:#fff;border-bottom-color:#fff}
+.desk.dark .lst,.desk.dark .thr .hd,.desk.dark .lst .pills,.desk.dark .cmp,.desk.dark .conv{border-color:#38434f}
+.desk.dark .conv .t1 span,.desk.dark .conv .sn,.desk.dark .thr .hd small,.desk.dark .sep,.desk.dark .m .nm span{color:rgba(255,255,255,.6)}
+.desk.dark .conv.sel{background:#22303f}
+.desk.dark .conv.sel .sn{color:#fff}
+.desk.dark .pill.o{color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.desk.dark .pill{background:#57b88a;color:#000}
+.desk.dark .sep:before,.desk.dark .sep:after{background:#38434f}
+.desk.dark .cmp .box{background:#2c333a;color:rgba(255,255,255,.5)}
+.desk.dark .cmp .s span{background:#38434f;color:rgba(255,255,255,.4)}
+.desk.dark .conv .av.sm{opacity:.95}
+
+/* ---------- dark tool chrome ---------- */
+:root{color-scheme:dark}
+body{background:#0e0e10;color:#ececef}
+.panel{background:#161618;border-right-color:#26262a}
+.brand p,.meta,.field>label,.lbl{color:#85858d}
+input[type=text],textarea,select{background:#1e1e21;border-color:#2c2c31;color:#ececef}
+input:focus,textarea:focus,select:focus{background:#222226;border-color:#3b8cf0;box-shadow:0 0 0 3px rgba(59,140,240,.22)}
+.btn{background:#1e1e21;border-color:#2c2c31;color:#ececef}
+.btn:hover{background:#26262a;border-color:#3a3a40}
+.btn.link{background:none;border:0;color:#5aa2f5}
+.btn.link:hover{background:none}
+.seg{background:#1e1e21}
+.seg button{color:#9a9aa3}
+.seg button[aria-pressed=true]{background:#3a3a40;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.sw{border-color:#161618;box-shadow:0 0 0 1px #3a3a40}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #3b8cf0}
+details{border-top-color:#26262a}
+summary{color:#9a9aa3}
+.switch small{color:#85858d}
+.tog i{background:#3a3a40}
+.tog input:checked+i{background:#3b8cf0}
+input[type=range]{accent-color:#3b8cf0}
+.readout{background:#161618;border-color:#26262a;box-shadow:none}
+.readout h2,.big span,.chip span,.note,.legend{color:#85858d}
+.bar{background:#26262a}
+.c-vis{background:#3b8cf0}.c-snd{background:#4a4a52}
+.txt,.txt .v{color:#ececef}
+.txt .v{background:rgba(59,140,240,.22)}
+.txt .l{color:#f3bd5c;background:rgba(240,162,26,.16)}
+.txt .s{color:#6b6b73;text-decoration-color:#4a4a52}
+.chip{background:#1e1e21;border-color:#2c2c31;color:#ececef}
+.chip:hover{border-color:#47474f}
+.chip[aria-pressed=true]{border-color:#3b8cf0;background:rgba(59,140,240,.14)}
+#rExp{color:#a4a4ad !important}
+.frame{box-shadow:0 0 0 1.5px #5b5b60 inset,0 40px 80px -20px rgba(0,0,0,.8),0 12px 30px -10px rgba(0,0,0,.6)}
+.desk{box-shadow:0 30px 70px -25px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+
+.meas{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:normal;pointer-events:none}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:.0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:1fr}
+  .panel{position:static;height:auto;border-right:0;border-bottom:1px solid #e4e1db}
+  .stage-inner{gap:28px}
+}
+@media (max-width:700px){
+  .desk .msg{grid-template-columns:1fr}.desk .lst{display:none}
+  .desk .nav div span{display:none}.desk .nav div{width:44px}.desk .srch{display:none}
+  .readout{width:100%}
+  .desk .msgwrap{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== controls ===== -->
+  <aside class="panel">
+    <div class="brand">
+      <div class="logo">in</div>
+      <div><h1>Message Preview</h1><p>See what the notification really shows</p></div>
+    </div>
+
+    <div class="field">
+      <label for="name">Sender</label>
+      <input id="name" type="text" value="Maryam J." autocomplete="off" spellcheck="false">
+      <div class="avatar-up" style="margin-top:12px">
+        <div class="thumb" id="thumb"></div>
+        <button class="btn" id="upBtn" type="button">Upload photo</button>
+        <button class="btn link" id="rmBtn" type="button" hidden>Remove</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="msg">Message</label>
+      <textarea id="msg" spellcheck="false" placeholder="Type or paste your LinkedIn message…"></textarea>
+      <div class="meta"><span id="count">0 characters</span>
+        <span class="links"><button class="btn link" id="ex1" type="button">Example</button><button class="btn link" id="ex2" type="button">Long message</button></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Device</span>
+      <div class="seg" data-key="device">
+        <button data-v="ios">iPhone</button><button data-v="android">Android</button><button data-v="desktop">Desktop</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Appearance</span>
+      <div class="seg" data-key="mode"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Notification state</span>
+      <div class="seg" data-key="state" id="stateSeg">
+        <button data-v="lock">Lock screen</button><button data-v="expanded">Expanded</button><button data-v="banner" id="bannerBtn">Banner</button>
+      </div>
+    </div>
+
+    <div class="field" id="wallField">
+      <span class="lbl">Wallpaper</span>
+      <div class="swatches" data-key="wall" id="swatches"></div>
+    </div>
+
+    <div class="field" id="sizeField">
+      <span class="lbl">Text size</span>
+      <div class="seg" data-key="size"><button data-v="0">Default</button><button data-v="1">Larger</button><button data-v="2">Largest</button></div>
+    </div>
+
+    <details>
+      <summary>Fine tune</summary>
+      <div class="two field">
+        <div><label class="lbl" for="carrier">Carrier</label><input id="carrier" type="text" value="Jazz" spellcheck="false"></div>
+        <div><label class="lbl" for="tlabel">Time label</label>
+          <select id="tlabel"><option>now</option><option>2m ago</option><option>15m ago</option><option>1h ago</option></select></div>
+      </div>
+      <div class="field">
+        <div class="switch">
+          <div>Sender-side text limit<small>LinkedIn appears to shorten the text itself (ending in three dots) before it reaches the phone. Length is a calibrated estimate, not an official number.</small></div>
+          <span class="tog"><input type="checkbox" id="capOn"><i></i></span>
+        </div>
+        <input type="range" id="cap" min="40" max="400" step="1">
+        <div class="meta"><span id="capLbl">Delivered characters</span><span id="capVal"></span></div>
+      </div>
+    </details>
+
+    <details id="calDet" open>
+      <summary>Calibrate with a real test</summary>
+      <p class="hint">LinkedIn doesn’t publish its cut-off, so the most accurate way is to measure it. Takes a minute per phone.</p>
+      <ol class="steps">
+        <li>Load the test message, then send it to yourself from another profile. <button class="btn" id="loadTest" type="button">Load test message</button></li>
+        <li>On <b id="calDev">your iPhone</b>, paste what the notification showed (or just type the last number you can read).</li>
+      </ol>
+      <textarea id="seen" spellcheck="false" placeholder="e.g. 003 007 011 … 095 099…" style="min-height:70px"></textarea>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <button class="btn" id="learn" type="button">Learn from this</button>
+        <button class="btn link" id="calReset" type="button">Reset</button>
+      </div>
+      <p class="hint" id="calOut" aria-live="polite" style="margin-top:10px"></p>
+    </details>
+  </aside>
+
+  <!-- ===== stage ===== -->
+  <main class="stage">
+    <div class="stage-inner">
+      <div class="devwrap" id="devwrap">
+        <div class="devscale" id="devscale">
+
+          <!-- iPhone -->
+          <div class="frame" id="iosFrame">
+            <div class="screen ios s-lock" id="ios">
+              <svg class="wall" id="iWall" viewBox="0 0 393 852" preserveAspectRatio="xMidYMid slice"></svg>
+
+              <div class="layer home">
+                <div class="st-time" id="homeTime">11:14</div>
+                <div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="dock"><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="layer lockui" id="lockui">
+                <div class="date" id="iDate">Mon 21 Dec</div>
+                <svg class="clock" id="clock" viewBox="0 0 393 852"></svg>
+                <div class="widget">
+                  <div>Man City</div>
+                  <div><svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h18M4.5 9.5l3.2.9 4.4-4.3-2.6-1 5-2.2c1.2-.5 2.6.3 2.3 1.6l-.3 1.2 2.7 1.6c.8.5.7 1.7-.2 2.1L9 13.3z" transform="translate(0 -1)"/></svg>Newcastle</div>
+                  <div>Sun, 27 Dec, 1:00 AM</div>
+                </div>
+                <div class="qbtn f"><svg width="22" height="30" viewBox="0 0 22 30" fill="currentColor"><path d="M5 0h12v5H5z"/><path d="M5.5 6.5h11l-1.5 4v15.2a4 4 0 0 1-8 0V10.5zM11 14a1.6 1.6 0 0 0-1.6 1.6v3.2a1.6 1.6 0 0 0 3.2 0v-3.2A1.6 1.6 0 0 0 11 14z" fill-rule="evenodd"/></svg></div>
+                <div class="qbtn c"><svg width="30" height="26" viewBox="0 0 30 26" fill="currentColor"><path fill-rule="evenodd" d="M10.5 0h9l2 3H26a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h4.500zM15 7.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zm0 3a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM24 8a1.200 1.200 0 1 0 0 2.400A1.200 1.200 0 0 0 24 8z"/></svg></div>
+              </div>
+              <div class="dim"></div>
+
+              <div class="status" id="iStatus">
+                <div class="l"><span id="iCarrier">Jazz</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 11.2-2.9M18 12c0 3 1.200 4.500 2 5.500H5.500M10 20.500a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg></div>
+                <div class="r">
+                  <svg width="25" height="15" viewBox="0 0 25 15" fill="currentColor"><rect x="0" y="9" width="4.500" height="6" rx="1.200"/><rect x="6.800" y="6.500" width="4.500" height="8.500" rx="1.200" opacity=".35"/><rect x="13.600" y="3.500" width="4.500" height="11.500" rx="1.200" opacity=".35"/><rect x="20.400" y="0" width="4.500" height="15" rx="1.200" opacity=".35"/></svg>
+                  <svg width="22" height="16" viewBox="0 0 22 16" fill="currentColor"><path d="M11 3.200c2.900 0 5.500 1.100 7.500 3l1.300-1.400C17.400 2.500 14.300 1.100 11 1.100S4.600 2.500 2.200 4.800l1.300 1.400c2-1.900 4.600-3 7.500-3zm0 4.200c1.800 0 3.400.7 4.700 1.800l1.300-1.400C15.300 6.300 13.300 5.500 11 5.500s-4.300.8-6 2.300l1.300 1.400c1.300-1.100 2.900-1.800 4.700-1.800zm0 4.100c.9 0 1.700.3 2.300.9L11 14.800 8.700 12.400c.6-.6 1.400-.9 2.300-.9z"/></svg>
+                  <svg width="38" height="18" viewBox="0 0 38 18"><rect x=".5" y=".5" width="33" height="17" rx="5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="21.500" height="14" rx="3.600" fill="#ffd60a"/><text x="12.600" y="13.300" font-size="12" font-weight="700" text-anchor="middle" fill="#000" font-family="-apple-system,Inter,Arial,sans-serif">66</text><path d="M35.500 6v6c1.100-.4 1.800-1.700 1.800-3s-.7-2.600-1.800-3z" fill="currentColor" opacity=".45"/></svg>
+                </div>
+              </div>
+              <div class="island"></div>
+
+              <div class="stack" id="iStack">
+                <div class="notif" id="iNotif">
+                  <div class="n-av"><div class="pic" id="iAv"></div>
+                    <div class="n-badge"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4.500 9h3.400v11H4.500zM6.200 3.600a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.200v1.500h.1c.5-.9 1.600-1.800 3.300-1.800 3.500 0 4.100 2.300 4.100 5.300V20h-3.400v-5.300c0-1.300 0-2.900-1.800-2.900s-2 1.400-2 2.800V20H10z"/></svg></div>
+                  </div>
+                  <div class="n-top"><div class="n-name" id="iName">Maryam J.</div><div class="n-time" id="iTime">now</div></div>
+                  <div class="n-body ios-body" id="iBody"></div>
+                </div>
+                <div class="menu"><div>Mute for 1 Hour</div><div>Mute for Today</div><div class="red">Clear</div></div>
+              </div>
+
+              <div class="homebar"></div>
+            </div>
+          </div>
+
+          <!-- Android -->
+          <div class="frame and" id="andFrame" hidden>
+            <div class="screen and s-lock" id="and" style="--acc:#8ab4f8">
+              <div class="a-wall wall" id="aWall"></div>
+              <div class="a-status"><span id="aTimeSt">11:14</span><div class="r"><span id="aCarrier">Jazz</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5c3.200 0 6.200 1.200 8.500 3.400l1.500-1.600A15.900 15.900 0 0 0 12 2.800 15.900 15.900 0 0 0 2 6.800l1.500 1.600A12.600 12.600 0 0 1 12 5zm0 4.500c2 0 3.900.8 5.300 2.100l1.500-1.600A10.400 10.400 0 0 0 12 7.300c-2.800 0-5.300 1-6.800 2.700l1.500 1.600A7.600 7.600 0 0 1 12 9.500zM12 14c.8 0 1.500.3 2.100.8L12 17.200 9.900 14.800c.6-.5 1.300-.8 2.100-.8z"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
+                <span>66%</span></div></div>
+              <div class="cam"></div>
+              <div class="a-clock" id="aClock"><div class="t" id="aBig">11<br>14</div><div class="d" id="aDate">Mon, Dec 21</div></div>
+
+              <div class="a-stack" id="aStack">
+                <div class="a-card" id="aCard">
+                  <div class="a-head">
+                    <div class="a-ico"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4.500 9h3.400v11H4.500zM6.200 3.600a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h3.200v1.500h.1c.5-.9 1.600-1.800 3.300-1.800 3.500 0 4.100 2.300 4.100 5.300V20h-3.400v-5.300c0-1.300 0-2.900-1.800-2.900s-2 1.400-2 2.800V20H10z"/></svg></div>
+                    <span>LinkedIn</span><span>•</span><span id="aTime">now</span>
+                    <div class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+                  </div>
+                  <div class="a-row">
+                    <div class="a-txt"><div class="a-name" id="aName">Maryam J.</div><div class="a-body" id="aBody"></div></div>
+                    <div class="a-av"><div class="pic" id="aAv"></div></div>
+                  </div>
+                  <div class="a-actions"><span>Reply</span><span>Mark as read</span></div>
+                </div>
+                <div class="a-silent" id="aSilent">Manage</div>
+              </div>
+
+              <div class="a-bot">
+                <div class="sc l"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.300.2 2.500.57 3.600a1 1 0 0 1-.25 1z"/></svg></div>
+                <svg class="fp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" opacity=".85"><path d="M12 3a7 7 0 0 0-7 7v2M12 6.500a3.500 3.500 0 0 0-3.500 3.500v3a8 8 0 0 0 1.500 4.600M12 10v4c0 2 .6 3.800 1.800 5.400M12 3a7 7 0 0 1 7 7v3.500c0 2-.3 3.500-1 5M15.500 10v3c0 1.600.3 3 .9 4.200"/></svg>
+                <div class="sc r"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9 3 7.200 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3zm3 5.500A4.500 4.500 0 1 1 12 17.500 4.500 4.500 0 0 1 12 8.500zm0 2A2.500 2.500 0 1 0 12 15.500 2.500 2.500 0 0 0 12 10.500z"/></svg></div>
+              </div>
+              <div class="a-gest"></div>
+            </div>
+          </div>
+
+          <!-- Desktop -->
+          <div id="deskHost" hidden style="width:100%">
+            <div class="desk" id="desk">
+              <div class="bar-top">
+                <div class="lg">in</div>
+                <div class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M16 16l5 5"/></svg>Search</div>
+                <div class="nav">
+                  <div><svg viewBox="0 0 24 24"><path d="M23 9v2h-2v7a3 3 0 0 1-3 3h-4v-6h-4v6H6a3 3 0 0 1-3-3v-7H1V9l11-7z"/></svg><span>Home</span></div>
+                  <div><svg viewBox="0 0 24 24"><path d="M12 16v6H3v-6a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3zm5.500-3A3.500 3.500 0 1 0 14 9.500a3.500 3.500 0 0 0 3.500 3.500zm1 2h-2a3 3 0 0 0-3 3v2h9v-2a3 3 0 0 0-3-3zM7.500 3A3.500 3.500 0 1 0 11 6.500 3.500 3.500 0 0 0 7.500 3z"/></svg><span>Network</span></div>
+                  <div><svg viewBox="0 0 24 24"><path d="M17 6V5a3 3 0 0 0-3-3h-4a3 3 0 0 0-3 3v1H2v4a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V6zM9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1H9zm10 9a4 4 0 0 0 3-1.380V19a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-6.380A4 4 0 0 0 5 14z"/></svg><span>Jobs</span></div>
+                  <div class="on"><svg viewBox="0 0 24 24"><path d="M16 4H8a7 7 0 0 0 0 14h4v4l8.160-5.390A6.970 6.970 0 0 0 23 11a7 7 0 0 0-7-7zm-8 8.250A1.250 1.250 0 1 1 9.250 11 1.250 1.250 0 0 1 8 12.250zm4 0A1.250 1.250 0 1 1 13.250 11 1.250 1.250 0 0 1 12 12.250zm4 0A1.250 1.250 0 1 1 17.250 11 1.250 1.250 0 0 1 16 12.250z"/></svg><span>Messaging</span></div>
+                  <div><svg viewBox="0 0 24 24"><path d="M22 19h-8.280a2 2 0 0 1-3.440 0H2v-1l1.500-1.500A3 3 0 0 0 4.400 14V10a7.600 7.600 0 0 1 15.200 0v4a3 3 0 0 0 .9 2.500L22 18z"/></svg><span>Alerts</span></div>
+                </div>
+              </div>
+              <div class="msgwrap"><div class="msg">
+                <div class="lst">
+                  <h3>Messaging</h3>
+                  <div class="pills"><span class="pill">Focused</span><span class="pill o">Unread</span><span class="pill o">My Connections</span></div>
+                  <div class="conv sel"><div class="av" id="dListAv"></div><div class="tx"><div class="t1"><b id="dListName">Maryam J.</b><span>Dec 21</span></div><div class="sn" id="dSnip"></div></div></div>
+                  <div class="conv"><div class="av" style="background:linear-gradient(135deg,#6a8caf,#3f5f84)">DR</div><div class="tx"><div class="t1"><b>Daniel Reyes</b><span>Dec 19</span></div><div class="sn">Thanks for connecting! Let me know if you ever need a hand with</div></div></div>
+                  <div class="conv"><div class="av" style="background:linear-gradient(135deg,#c78a6b,#9a5a3f)">SA</div><div class="tx"><div class="t1"><b>Sofia Ahmed</b><span>Dec 17</span></div><div class="sn">Sounds good, talk Thursday!</div></div></div>
+                  <div class="conv"><div class="av" style="background:linear-gradient(135deg,#7aa38a,#4a7a5f)">PN</div><div class="tx"><div class="t1"><b>Priya Nair</b><span>Dec 12</span></div><div class="sn">You: Appreciate the intro, really helpful.</div></div></div>
+                </div>
+                <div class="thr">
+                  <div class="hd"><span id="dHdName">Maryam J.</span><small>Active now</small></div>
+                  <div class="bd">
+                    <div class="sep">TODAY</div>
+                    <div class="m"><div class="av" id="dMsgAv"></div><div><div class="nm"><b id="dMsgName">Maryam J.</b><span id="dMsgTime">11:14 AM</span></div><div class="tx" id="dMsgText"></div></div></div>
+                  </div>
+                  <div class="cmp"><div class="box">Write a message…</div><div class="s"><span>Send</span></div></div>
+                </div>
+              </div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- readout -->
+      <section class="readout" id="readout">
+        <h2>What’s visible</h2>
+        <div class="ctx" id="rCtx">iPhone · Lock screen</div>
+        <div class="big"><b id="rVis" style="font-weight:650">0</b><span id="rOf">of 0 characters</span></div>
+        <div class="bar"><i class="c-vis" id="bVis"></i><i class="c-lay" id="bLay"></i><i class="c-snd" id="bSnd"></i></div>
+        <div class="txt" id="rTxt"></div>
+        <div class="legend" id="rLegend">
+          <div><i class="c-vis"></i>Shown in this notification</div>
+          <div><i class="c-lay"></i>Delivered, but cut off by the notification layout</div>
+          <div><i class="c-snd"></i>Never delivered (sender-side limit)</div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <p class="note" id="rExp" style="color:#6b6860;margin-top:12px;display:none">Expanding gives the notification more room, but it can’t reveal text the sender never delivered. Turn off the sender-side limit under Fine tune to see the layout-only difference.</p>
+        <p class="note" id="rConf"></p>
+        <p class="note" id="rNote"></p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="meas ios-body" id="meas"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ================= state ================= */
+const EX1 = "Ahhh, that's pretty smart, since you focus on building the client base, how do you keep track of your leads and follow-ups once a conversation moves past the first few messages? I've been trying to find a simple system that doesn't take over my week, and I'd love to hear how you handle it. Happy to jump on a quick call if that's easier!";
+const EX2 = "Hi Maryam, I came across your profile while researching boutique agencies in the UK and really liked how you describe your approach to client onboarding. I help small teams turn LinkedIn conversations into booked calls without sounding salesy. Would you be open to a quick 15 minute chat next week? I can share a short case study beforehand, no pressure at all if the timing isn't right. Either way, thanks for sharing so much useful content!";
+const DEF = {name:'Maryam J.',photo:'',msg:EX1,device:'ios',mode:'dark',state:'lock',wall:'titanium',size:'0',carrier:'Jazz',tlabel:'now',capOn:true,capIos:101,capAnd:101,smp:{ios:[[99,103]],android:[]}};
+let S = Object.assign({}, DEF);
+try { Object.assign(S, JSON.parse(localStorage.getItem('lmp') || '{}')); } catch(e){}
+const save = () => { try { localStorage.setItem('lmp', JSON.stringify(S)); } catch(e){} };
+
+/* ================= wallpapers ================= */
+const PAL = {
+  titanium:{dark:{b0:'#27282c',b1:'#08080a',r0:'#7b7c83',r1:'#141417',acc:'#9db8e8',sw:['#8e8f96','#1a1a1d']},
+            light:{b0:'#f2f2f4',b1:'#cfd0d6',r0:'#ffffff',r1:'#a9abb4',acc:'#3b5fa8'}},
+  midnight:{dark:{b0:'#14234d',b1:'#04060f',r0:'#4b78e6',r1:'#0a1230',acc:'#a8c7fa',sw:['#4b78e6','#0a1230']},
+            light:{b0:'#e7eeff',b1:'#b7c8f4',r0:'#ffffff',r1:'#7d9bee',acc:'#2d4fa8'}},
+  aurora:{dark:{b0:'#0f3a38',b1:'#070711',r0:'#47d9a8',r1:'#35236e',acc:'#8ff0cc',sw:['#47d9a8','#35236e']},
+          light:{b0:'#e3f8ef',b1:'#cbc6f0',r0:'#ffffff',r1:'#7bdcba',acc:'#1f7a5c'}},
+  dusk:{dark:{b0:'#3a1a26',b1:'#0b0508',r0:'#ff8d5e',r1:'#4d1832',acc:'#ffb59a',sw:['#ff8d5e','#4d1832']},
+        light:{b0:'#fff2ea',b1:'#f6c6b4',r0:'#ffffff',r1:'#ff9e7a',acc:'#a8441f'}}
+};
+const WALLS = Object.keys(PAL);
+const pal = () => PAL[S.wall][S.mode];
+
+function iosWall(){
+  const p = pal(), l = S.mode==='light';
+  $('#iWall').innerHTML = `
+  <defs>
+    <linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.b0}"/><stop offset="1" stop-color="${p.b1}"/></linearGradient>
+    <linearGradient id="wr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.r0}" stop-opacity="${l?1:.95}"/><stop offset=".55" stop-color="${p.r0}" stop-opacity=".18"/><stop offset="1" stop-color="${p.r1}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wr2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.r0}" stop-opacity=".0"/><stop offset=".6" stop-color="${p.r0}" stop-opacity="${l?.8:.32}"/><stop offset="1" stop-color="${p.r0}" stop-opacity="${l?.9:.5}"/></linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.35" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 ${l?0:1}  0 0 0 0 ${l?0:1}  0 0 0 0 ${l?0:1}  0 0 0 2.4 -1.05"/></filter>
+  </defs>
+  <rect width="393" height="852" fill="url(#wb)"/>
+  <path d="M-30 -20 L170 -20 C120 90 130 200 230 300 C320 385 420 450 430 540 L430 880 L-30 880 Z" fill="url(#wr)" filter="url(#soft)"/>
+  <path d="M-30 380 C60 400 120 480 190 560 C260 640 340 700 430 720 L430 880 L-30 880 Z" fill="url(#wr2)" filter="url(#soft)" opacity="${l?.7:.9}"/>
+  <path d="M-30 -20 L170 -20 C120 90 130 200 230 300 C320 385 420 450 430 540 L430 880 L-30 880 Z" fill="none" stroke="${p.r0}" stroke-opacity="${l?.5:.22}" stroke-width="1.4" filter="url(#soft)"/>
+  <rect width="393" height="852" filter="url(#grain)" opacity="${l?.10:.16}"/>`;
+}
+function androidWall(){
+  const p = pal(), l = S.mode==='light';
+  $('#aWall').style.background = l
+   ? `radial-gradient(120% 60% at 15% 8%, ${p.r1}66, transparent 60%), radial-gradient(100% 55% at 95% 55%, ${p.r0}, transparent 62%), radial-gradient(120% 50% at 20% 100%, ${p.r1}88, transparent 60%), ${p.b0}`
+   : `radial-gradient(120% 60% at 12% 6%, ${p.r1}, transparent 60%), radial-gradient(90% 50% at 100% 52%, ${p.r0}55, transparent 62%), radial-gradient(120% 50% at 15% 100%, ${p.r0}44, transparent 60%), ${p.b1}`;
+  $('#and').style.setProperty('--acc', p.acc);
+}
+
+/* ================= iOS clock (tall rounded glass numerals, drawn as strokes) ================= */
+const GLYPH = {
+ '0':[[.5,0],'C',[.85,0,1,.1,1,.3],'L',[1,.7],'C',[1,.9,.85,1,.5,1],'C',[.15,1,0,.9,0,.7],'L',[0,.3],'C',[0,.1,.15,0,.5,0],'Z'],
+ '1':[[0,.14],'L',[1,0],'L',[1,1]],
+ '2':[[0,.22],'C',[0,.05,.2,0,.5,0],'C',[.85,0,1,.08,1,.25],'C',[1,.46,0,.68,0,1],'L',[1,1]],
+ '3':[[.02,.1],'C',[.2,0,.8,0,.95,.12],'C',[1,.3,.75,.46,.35,.47],'C',[.8,.5,1,.62,1,.78],'C',[1,.95,.75,1,.5,1],'C',[.25,1,.08,.95,0,.88]],
+ '4':[[.72,1],'L',[.72,0],'L',[0,.66],'L',[1,.66]],
+ '5':[[.95,0],'L',[.08,0],'L',[.02,.46],'C',[.25,.4,.8,.38,.97,.6],'C',[1.03,.8,.85,1,.5,1],'C',[.25,1,.08,.95,0,.88]],
+ '6':[[.92,.08],'C',[.75,-.02,.1,-.04,0,.5],'L',[0,.72],'C',[0,.95,.2,1,.5,1],'C',[.85,1,1,.92,1,.72],'C',[1,.5,.85,.42,.5,.42],'C',[.2,.42,.02,.5,0,.6]],
+ '7':[[0,0],'L',[1,0],'C',[.8,.35,.55,.65,.45,1]],
+ '8':[[.5,.46],'C',[.15,.46,.05,.38,.05,.23],'C',[.05,.08,.2,0,.5,0],'C',[.8,0,.95,.08,.95,.23],'C',[.95,.38,.85,.46,.5,.46],'C',[.1,.46,0,.56,0,.75],'C',[0,.92,.2,1,.5,1],'C',[.8,1,1,.92,1,.75],'C',[1,.56,.9,.46,.5,.46],'Z'],
+ '9':[[.08,.92],'C',[.25,1.02,.9,1.04,1,.5],'L',[1,.28],'C',[1,.05,.8,0,.5,0],'C',[.15,0,0,.08,0,.28],'C',[0,.5,.15,.58,.5,.58],'C',[.8,.58,.98,.5,1,.4]]
+};
+function glyphPath(ch, x, y, w, h){
+  const g = GLYPH[ch]; let d = '', i = 0;
+  const pt = (u,v) => (x+u*w).toFixed(1)+' '+(y+v*h).toFixed(1);
+  while (i < g.length){
+    const c = g[i];
+    if (Array.isArray(c)){ d += 'M'+pt(c[0],c[1]); i++; }
+    else if (c==='Z'){ d += 'Z'; i++; }
+    else { const a = g[i+1]; d += c; for (let k=0;k<a.length;k+=2) d += pt(a[k],a[k+1])+' '; i += 2; }
+  }
+  return d;
+}
+function clockSVG(str){
+  const l = S.mode==='light', SW = 26, TOP = 116, H = 350;
+  const c0 = l ? 'rgba(70,74,86,.7)' : 'rgba(176,179,190,.92)', c1 = l ? 'rgba(30,32,40,.76)' : 'rgba(92,94,102,.9)';
+  const slots = [];
+  for (const ch of str) slots.push(ch===':' ? {c:true,w:30} : {ch, w: ch==='1' ? 54 : ch==='4' ? 92 : 80});
+  const gap = 12, natural = slots.reduce((a,s)=>a+s.w,0) + gap*(slots.length-1);
+  const k = Math.min(1, 316/natural);
+  let x = (393 - natural*k)/2, out = '';
+  const defs = `<defs><linearGradient id="cg" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${TOP+H}">
+    <stop offset="0" stop-color="${c0}"/><stop offset=".5" stop-color="${l?'rgba(60,64,76,.66)':'rgba(132,135,146,.9)'}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>`;
+  slots.forEach(s => {
+    const w = s.w*k;
+    if (s.c){
+      const cx = x + w/2;
+      out += `<circle cx="${cx}" cy="${TOP+H/2-73}" r="14.5" fill="url(#cg)"/><circle cx="${cx}" cy="${TOP+H/2+73}" r="14.5" fill="url(#cg)"/>`;
+    } else {
+      const d = glyphPath(s.ch, x+SW/2, TOP+SW/2, w-SW, H-SW);
+      out += `<path d="${d}" fill="none" stroke="url(#cg)" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      out += `<path d="${d}" fill="none" stroke="rgba(255,255,255,${l?.0:.10})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-6 0)"/>`;
+    }
+    x += w + gap*k;
+  });
+  $('#clock').innerHTML = defs + out;
+}
+
+/* ================= avatar ================= */
+function hue(str){ let h=0; for (const c of str) h=(h*31+c.charCodeAt(0))%360; return h; }
+function initials(n){ const p=n.trim().split(/\s+/).filter(Boolean); return ((p[0]||'?')[0] + (p[1]?p[1][0]:'')).toUpperCase(); }
+function paintAvatar(el){
+  if (S.photo){ el.style.background = `url(${S.photo}) center/cover`; el.textContent=''; }
+  else { const h=hue(S.name||'x'); el.style.background=`linear-gradient(140deg,hsl(${h} 38% 58%),hsl(${(h+30)%360} 42% 36%))`; el.textContent=initials(S.name||''); }
+}
+
+/* ================= calibration to the reference screenshot ================= */
+// Measured from the screenshot (1179px wide = 393pt): line 1 = 264.7pt, line 2 = 275.7pt at 17pt.
+function calibrate(){
+  const fs = 13.5, root = document.documentElement.style;
+  root.setProperty('--i-fscale','1'); root.setProperty('--i-ls','0em');
+  const refs = [["Ahhh, that's pretty smart, since you focus on",264.7],["building the client base, how do you keep track",275.7]];
+  const probe = document.createElement('span');
+  probe.className = 'meas ios-body'; probe.style.cssText = 'white-space:nowrap;font-size:'+fs+'px;letter-spacing:0';
+  document.body.appendChild(probe);
+  let want=0, got=0, n=0;
+  refs.forEach(([t,w]) => { probe.textContent = t; got += probe.getBoundingClientRect().width; want += w; n += t.length; });
+  probe.remove();
+  // 1) scale the font so the average line width matches; 2) absorb the remainder with tiny letter-spacing
+  const r = Math.max(.7, Math.min(1.25, want/got));
+  const ls = Math.max(-.5, Math.min(.5, (want - got*r)/n));
+  root.setProperty('--i-fscale', r.toFixed(4));
+  root.setProperty('--i-ls', (ls/(fs*r)).toFixed(4)+'em');
+  window.__cal = {r, ls, got, want};
+}
+
+/* ================= truncation engine ================= */
+const SIZES = [{fs:13.5,lh:20},{fs:15.5,lh:23},{fs:17.5,lh:26}];   // default = measured from the screenshot
+// Line budgets, from vendor docs and developer measurements (Braze, Pushwoosh, Batch, Emartech, Apple dev forums):
+//  iOS    lock screen / Notification Center: 1 title line + 4 body lines; long-press expanded: 7; banner while unlocked: 2.
+//  Android collapsed: 1 body line; expanded BigText-style: up to ~10; heads-up: 1 (+ action buttons).
+const LAYOUT = {
+  ios:    {lock:{lines:4, w:284}, expanded:{lines:7,  w:284}, banner:{lines:2, w:284}},
+  android:{lock:{lines:1, w:277}, expanded:{lines:10, w:277}, banner:{lines:1, w:277}}
+};
+const IOS_BODY_CAP = 256;   // one developer report (iOS 14–16): body cut near 255–256 chars. Unconfirmed on iOS 26.
+const meas = $('#meas');
+const clean = t => t.replace(/\s+/g,' ').trim();
+const capFor = d => d==='android' ? S.capAnd : S.capIos;
+
+function payload(text, device){            // stage 1: sender-side cut (LinkedIn → APNs/FCM), ends with "..."
+  const cap = capFor(device);
+  if (!S.capOn || text.length <= cap) return {text, src:text.length};
+  let cut = text.slice(0, Math.max(1, cap-3));
+  if (text[cut.length] && text[cut.length] !== ' ' && cut.includes(' ')) cut = cut.slice(0, cut.lastIndexOf(' '));
+  cut = cut.trimEnd();
+  return {text: cut+'...', src: cut.length};
+}
+function layout(device, state, text, src){   // stage 2: what the notification UI can actually draw, ends with "…"
+  const L = LAYOUT[device][state], lh = device==='ios' ? SIZES[+S.size].lh : 20;
+  if (device==='ios' && text.length > IOS_BODY_CAP){ text = text.slice(0, IOS_BODY_CAP-1).trimEnd()+'…'; src = Math.min(src, text.length-1); }
+  meas.className = 'meas ' + (device==='ios'?'ios-body':'and-body');
+  meas.style.width = L.w+'px';
+  const fits = t => { meas.textContent = t; return meas.getBoundingClientRect().height <= L.lines*lh + 1; };
+  if (fits(text)) return {shown:text, shownSrc:src, lines:L.lines};
+  let lo=0, hi=text.length;                  // longest prefix such that prefix + … still fits
+  while (lo<hi){ const mid=(lo+hi+1)>>1; fits(text.slice(0,mid).trimEnd()+'…') ? lo=mid : hi=mid-1; }
+  const pre = text.slice(0,lo).trimEnd();
+  return {shown: pre+'…', shownSrc: Math.min(pre.length, src), lines:L.lines};
+}
+function compute(device, state, msg){
+  const T = clean(msg===undefined ? S.msg : msg), P = payload(T, device), R = layout(device, state, P.text, P.src);
+  return {T, payloadSrc:P.src, shown:R.shown, shownSrc:R.shownSrc};
+}
+
+/* ---- calibration: learn the sender-side cut from what you actually saw ---- */
+function testMessage(n=300){            // each token is the 1-based position of its own last character
+  let out=''; for (let i=0; out.length+3<=n; i++){ out += String(i*4+3).padStart(3,'0')+' '; } return out.trim();
+}
+function infer(T, seenRaw){
+  let seen = clean(seenRaw);
+  if (!seen) return {err:'Paste the text the notification showed.'};
+  let L, mark;
+  if (/^\d{1,4}$/.test(seen)){ L = +seen; mark='...'; }          // "I could see N characters"
+  else {
+    mark = seen.endsWith('...') ? '...' : seen.endsWith('…') ? '…' : '';
+    const body = (mark ? seen.slice(0, -mark.length) : seen).trimEnd();
+    if (!T.startsWith(body)) return {err:'That text doesn’t match the start of your message. Check you pasted it from the same message (emoji and line breaks can differ).'};
+    L = body.length;
+  }
+  if (L >= T.length) return {err:'The whole message was visible, so no cut-off can be measured. Try a longer message.'};
+  if (mark==='…') return {os:true, L};
+  const rest = T.slice(L).replace(/^ /,''), nw = rest.split(' ')[0].length;
+  return {L, lo:L+3, hi:L+3+nw, mark};
+}
+function applyCal(device, r){
+  let lo=r.lo, hi=r.hi, list = S.smp[device];
+  list.forEach(([a,b]) => { lo=Math.max(lo,a); hi=Math.min(hi,b); });
+  let conflict = lo>hi;
+  if (conflict){ S.smp[device] = [[r.lo,r.hi]]; lo=r.lo; hi=r.hi; } else S.smp[device] = list.concat([[r.lo,r.hi]]);
+  const cap = Math.round((lo+hi)/2);
+  if (device==='android') S.capAnd = cap; else S.capIos = cap;
+  S.capOn = true;
+  return {cap, lo, hi, conflict, n:S.smp[device].length};
+}
+
+/* ================= render ================= */
+const NAMES = {ios:{lock:'Lock screen',expanded:'Expanded',banner:'Banner'}, android:{lock:'Lock screen',expanded:'Expanded',banner:'Heads-up'}};
+const clockStr = () => { const d=new Date(); return String(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0'); };
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let lastKey = '';
+
+function render(){
+  const iosOn = S.device==='ios', andOn = S.device==='android', deskOn = S.device==='desktop';
+  document.documentElement.style.setProperty('--i-fs', SIZES[+S.size].fs+'px');
+  document.documentElement.style.setProperty('--i-lh', SIZES[+S.size].lh+'px');
+
+  // controls
+  $$('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.key]===b.dataset.v))));
+  $$('#swatches .sw').forEach(b => b.setAttribute('aria-pressed', String(S.wall===b.dataset.v)));
+  $$('#stateSeg button').forEach(b => b.disabled = deskOn);
+  $('#bannerBtn').textContent = andOn ? 'Heads-up' : 'Banner';
+  $('#sizeField').style.display = iosOn ? '' : 'none';
+  $('#wallField').style.display = deskOn ? 'none' : '';
+  $('#calDev').textContent = S.device==='android' ? 'your Android phone' : 'your iPhone';
+  $('#capLbl').textContent = S.device==='android' ? 'Delivered characters (Android)' : 'Delivered characters (iPhone)';
+  $('#count').textContent = S.msg.length.toLocaleString() + ' characters';
+  const cv = capFor(S.device==='android'?'android':'ios'); $('#cap').value = cv; $('#capVal').textContent = cv;
+  $('#cap').disabled = !S.capOn; $('#cap').style.opacity = S.capOn ? 1 : .4;
+
+  // device visibility
+  $('#iosFrame').hidden = !iosOn; $('#andFrame').hidden = !andOn; $('#deskHost').hidden = !deskOn;
+  $('#readout').style.display = deskOn ? 'none' : '';
+  const ios = $('#ios'), and = $('#and');
+  ios.className = `screen ios s-${S.state} ${S.mode}`;
+  and.className = `screen and s-${S.state} ${S.mode}`;
+  $('#desk').className = 'desk' + (S.mode==='dark' ? ' dark' : '');
+
+  // text
+  const now = clockStr(), d = new Date();
+  const dispTime = S.tlabel;
+  if (iosOn){
+    iosWall(); clockSVG(now);
+    $('#iDate').textContent = `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+    $('#homeTime').textContent = now; $('#iCarrier').textContent = S.carrier || '';
+    $('#iName').textContent = S.name || 'LinkedIn member'; $('#iTime').textContent = dispTime;
+    paintAvatar($('#iAv'));
+    const r = compute('ios', S.state);
+    $('#iBody').textContent = r.shown;
+    $('#iStack').style.top = S.state==='lock' ? (638 - $('#iNotif').offsetHeight)+'px' : '';
+  }
+  if (andOn){
+    androidWall();
+    $('#aTimeSt').textContent = now; $('#aCarrier').textContent = S.carrier || '';
+    const [h,m] = now.split(':'); $('#aBig').innerHTML = h.padStart(2,'0') + '<br>' + m;
+    $('#aDate').textContent = `${DAY[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
+    $('#aName').textContent = S.name || 'LinkedIn member'; $('#aTime').textContent = dispTime;
+    paintAvatar($('#aAv'));
+    $('#aSilent').style.display = S.state==='banner' ? 'none' : '';
+    const r = compute('android', S.state);
+    $('#aBody').textContent = r.shown;
+  }
+  if (deskOn){
+    const T = clean(S.msg);
+    $('#dListName').textContent = $('#dHdName').textContent = $('#dMsgName').textContent = S.name || 'LinkedIn member';
+    $('#dSnip').textContent = T; $('#dMsgText').textContent = S.msg.trim();
+    ['#dListAv','#dMsgAv'].forEach(s => paintAvatar($(s)));
+    const h = d.getHours(); $('#dMsgTime').textContent = `${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'AM':'PM'}`;
+  }
+
+  // thumb in panel
+  paintAvatar($('#thumb')); $('#rmBtn').hidden = !S.photo;
+
+  // readout
+  if (!deskOn){
+    const dev = S.device, res = {};
+    ['lock','expanded','banner'].forEach(k => res[k] = compute(dev,k));
+    const r = res[S.state], T = r.T, total = T.length || 1;
+    $('#rCtx').textContent = `${iosOn?'iPhone':'Android'} · ${NAMES[dev][S.state]}`;
+    $('#rVis').textContent = r.shownSrc.toLocaleString();
+    $('#rOf').textContent = `of ${T.length.toLocaleString()} characters`;
+    $('#bVis').style.width = (r.shownSrc/total*100)+'%';
+    $('#bLay').style.width = ((r.payloadSrc-r.shownSrc)/total*100)+'%';
+    $('#bSnd').style.width = ((T.length-r.payloadSrc)/total*100)+'%';
+    const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    $('#rTxt').innerHTML = T ? `<span class="v">${esc(T.slice(0,r.shownSrc))}</span><span class="l">${esc(T.slice(r.shownSrc,r.payloadSrc))}</span><span class="s">${esc(T.slice(r.payloadSrc))}</span>` : '<span class="s">Nothing to preview yet</span>';
+    $('#rLegend').children[2].style.display = (T.length>r.payloadSrc) ? '' : 'none';
+    $('#rLegend').children[1].style.display = (r.payloadSrc>r.shownSrc) ? '' : 'none';
+    $('#chips').innerHTML = ['lock','expanded','banner'].map(k => `<button class="chip" data-s="${k}" aria-pressed="${S.state===k}"><b>${res[k].shownSrc}</b><span>${NAMES[dev][k]}</span></button>`).join('');
+    const same = S.state==='expanded' && res.expanded.shownSrc===res.lock.shownSrc && T.length>0;
+    $('#rExp').style.display = same ? '' : 'none';
+    const n = (S.smp[dev]||[]).length;
+    $('#rConf').textContent = !S.capOn ? 'Sender-side limit is off: showing only what the phone’s layout would allow.'
+      : n ? `Sender-side cut ≈ ${capFor(dev)} characters, from ${n} measurement${n>1?'s':''}${dev==='ios'&&n===1&&S.smp.ios[0][0]===99?' (your screenshot)':''}.`
+          : `Sender-side cut ≈ ${capFor(dev)} characters is an unverified guess for Android. Use “Calibrate with a real test”.`;
+    $('#rNote').textContent = iosOn
+      ? `iOS lock screen shows up to 4 body lines, expanded 7, banner 2. Wrapping is calibrated to your screenshot (284 pt text width). Real previews vary with iOS version, device, Dynamic Type and language.`
+      : `Android collapsed shows 1 line; expanded up to about 10. Layouts differ by version, manufacturer, font scale and notification style.`;
+  }
+
+  // entry animation when the device / state / mode changes
+  const key = [S.device,S.state,S.mode].join('|');
+  if (key!==lastKey){ const el = iosOn?$('#iosFrame'):andOn?$('#andFrame'):$('#deskHost'); if (lastKey.split('|')[0]!==S.device){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } lastKey = key; }
+  fit(); save();
+}
+
+/* ================= responsive scaling ================= */
+function fit(){
+  const w = $('#devwrap'), sc = $('#devscale');
+  let ow, oh;
+  if (S.device==='desktop'){ const avail = Math.min(1060, $('.stage').clientWidth - 56); sc.style.width = '1060px'; ow = 1060; oh = $('#desk').offsetHeight; const k = Math.min(1, avail/1060); sc.style.transform = `scale(${k})`; w.style.width = ow*k+'px'; w.style.height = oh*k+'px'; return; }
+  sc.style.width = 'auto';
+  ow = 413; oh = S.device==='ios' ? 872 : 872;
+  const availH = window.innerHeight - 64, availW = $('.stage').clientWidth - 56;
+  const k = Math.max(.5, Math.min(1, availH/oh, availW/ow));
+  sc.style.transform = `scale(${k})`; w.style.width = ow*k+'px'; w.style.height = oh*k+'px';
+}
+
+/* ================= wiring ================= */
+function buildSwatches(){
+  $('#swatches').innerHTML = WALLS.map(k => { const s = PAL[k].dark.sw; return `<button class="sw" data-v="${k}" title="${k[0].toUpperCase()+k.slice(1)}" style="background:linear-gradient(135deg,${s[0]},${s[1]})" aria-pressed="false"></button>`; }).join('');
+}
+function wire(){
+  $$('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S[g.dataset.key] = b.dataset.v; render(); }));
+  $('#swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b){ S.wall = b.dataset.v; render(); } });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ S.state = b.dataset.s; render(); } });
+  $('#name').addEventListener('input', e => { S.name = e.target.value; render(); });
+  $('#msg').addEventListener('input', e => { S.msg = e.target.value; render(); });
+  $('#carrier').addEventListener('input', e => { S.carrier = e.target.value; render(); });
+  $('#tlabel').addEventListener('change', e => { S.tlabel = e.target.value; render(); });
+  $('#capOn').addEventListener('change', e => { S.capOn = e.target.checked; render(); });
+  $('#cap').addEventListener('input', e => { if (S.device==='android') S.capAnd = +e.target.value; else S.capIos = +e.target.value; render(); });
+  $('#ex1').addEventListener('click', () => { S.msg = EX1; $('#msg').value = EX1; render(); });
+  $('#ex2').addEventListener('click', () => { S.msg = EX2; S.name = 'Maryam J.'; $('#msg').value = EX2; render(); });
+  $('#loadTest').addEventListener('click', () => { S.msg = testMessage(); $('#msg').value = S.msg; render(); });
+  $('#learn').addEventListener('click', () => {
+    const dev = S.device==='android' ? 'android' : 'ios', out = $('#calOut'), r = infer(clean(S.msg), $('#seen').value);
+    if (r.err){ out.textContent = r.err; return; }
+    if (r.os){ out.textContent = `That cut ended in “…”, which is the phone’s own layout truncation, not a LinkedIn limit (${r.L} characters were visible in that view). Nothing changed. Try the long-press expanded view or a message that ends in “...”.`; return; }
+    const c = applyCal(dev, r);
+    out.textContent = `Learned: ${dev==='ios'?'iPhone':'Android'} text is cut at about ${c.cap} characters (between ${c.lo} and ${c.hi}), from ${c.n} measurement${c.n>1?'s':''}.` + (c.conflict ? ' This disagreed with earlier measurements, so I kept only the newest one. The limit may depend on words or bytes.' : '');
+    render();
+  });
+  $('#calReset').addEventListener('click', () => { const dev = S.device==='android' ? 'android' : 'ios'; S.smp[dev] = []; if (dev==='ios') S.capIos = 101; else S.capAnd = 101; $('#calOut').textContent = 'Reset to the default guess.'; render(); });
+  $('#upBtn').addEventListener('click', () => $('#file').click());
+  $('#rmBtn').addEventListener('click', () => { S.photo = ''; $('#file').value=''; render(); });
+  $('#file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const c = document.createElement('canvas'), n = 160; c.width = c.height = n;
+      const s = Math.min(img.width, img.height), x = (img.width-s)/2, y = (img.height-s)/2;
+      c.getContext('2d').drawImage(img, x, y, s, s, 0, 0, n, n);
+      S.photo = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); render();
+    };
+    img.src = url;
+  });
+  window.addEventListener('resize', fit);
+}
+
+function init(){
+  buildSwatches();
+  $('#name').value = S.name; $('#msg').value = S.msg; $('#carrier').value = S.carrier; $('#tlabel').value = S.tlabel;
+  $('#capOn').checked = S.capOn;
+  if (S.device==='desktop' && false) S.device='ios';
+  calibrate(); wire(); render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { calibrate(); render(); });
+  setInterval(() => { if (!document.activeElement || document.activeElement.tagName!=='TEXTAREA') render(); }, 30000);
+}
+window.__lmp = {S, compute, render, infer, applyCal, testMessage, clean};   // handy for debugging in the console
+init();
+})();
+</script>
+</body>
+</html>
